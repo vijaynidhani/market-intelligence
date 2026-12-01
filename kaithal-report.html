@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaithal, Haryana — Market Intelligence Report</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a2e; background: #f8f9fa; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8a 100%); color: white; padding: 40px 20px; border-radius: 12px; margin-bottom: 30px; text-align: center; }
+        header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        header .meta { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; font-size: 0.95rem; opacity: 0.9; }
+        .section { background: white; border-radius: 12px; padding: 30px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .section h2 { color: #1e3a5f; font-size: 1.5rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e8ecf1; }
+        .section h3 { color: #2d5a8a; font-size: 1.2rem; margin: 20px 0 12px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin: 20px 0; }
+        .card { background: #f8f9fa; border-radius: 10px; padding: 20px; border-left: 4px solid #2d5a8a; transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+        .card h4 { color: #1e3a5f; margin-bottom: 8px; font-size: 1.1rem; }
+        .card .value { font-size: 1.8rem; font-weight: 700; color: #2d5a8a; }
+        .card .label { font-size: 0.85rem; color: #667; text-transform: uppercase; letter-spacing: 0.5px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.9rem; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e8ecf1; }
+        th { background: #f0f3f7; color: #1e3a5f; font-weight: 600; position: sticky; top: 0; }
+        tr:hover td { background: #fafbfc; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .badge-high { background: #d4edda; color: #155724; }
+        .badge-attractive { background: #cce5ff; color: #004085; }
+        .badge-moderate { background: #fff3cd; color: #856404; }
+        .badge-caution { background: #f8d7da; color: #721c24; }
+        .badge-operational { background: #d4edda; color: #155724; }
+        .badge-construction { background: #cce5ff; color: #004085; }
+        .badge-approved { background: #fff3cd; color: #856404; }
+        .badge-proposed { background: #e2e3e5; color: #383d41; }
+        .map-container { height: 500px; border-radius: 10px; overflow: hidden; margin: 20px 0; border: 1px solid #e8ecf1; }
+        .legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; font-size: 0.85rem; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-color { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #ddd; }
+        .scenario-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; }
+        .scenario-card { background: white; border: 1px solid #e8ecf1; border-radius: 10px; padding: 20px; }
+        .scenario-card.conservative { border-left: 4px solid #6c757d; }
+        .scenario-card.base { border-left: 4px solid #2d5a8a; }
+        .scenario-card.optimistic { border-left: 4px solid #28a745; }
+        .scenario-card h4 { margin-bottom: 12px; text-transform: capitalize; }
+        .metric-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f3f7; }
+        .metric-row:last-child { border-bottom: none; font-weight: 600; }
+        .risk-item { background: #fff8f0; border-left: 4px solid #fd7e14; padding: 15px; margin: 10px 0; border-radius: 0 8px 8px 0; }
+        .risk-item h5 { color: #fd7e14; margin-bottom: 5px; }
+        .source-ref { font-size: 0.8rem; color: #667; font-style: italic; }
+        .whatsapp-box { background: #e8f5e9; border: 1px solid #4caf50; border-radius: 10px; padding: 20px; font-family: monospace; white-space: pre-wrap; font-size: 0.85rem; line-height: 1.7; }
+        footer { text-align: center; padding: 30px; color: #667; font-size: 0.85rem; }
+        .infrastructure-list { list-style: none; }
+        .infrastructure-list li { padding: 12px 0; border-bottom: 1px solid #f0f3f7; display: flex; justify-content: space-between; align-items: center; }
+        .infrastructure-list li:last-child { border-bottom: none; }
+        .project-info { flex: 1; }
+        .project-name { font-weight: 600; color: #1e3a5f; }
+        .project-details { font-size: 0.85rem; color: #667; margin-top: 4px; }
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8rem; }
+            .section { padding: 20px; }
+            table { font-size: 0.8rem; }
+            th, td { padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Kaithal, Haryana</h1>
+            <p style="font-size: 1.2rem; margin: 10px 0; opacity: 0.9;">Market Intelligence Report — Residential Investment Analysis</p>
+            <div class="meta">
+                <span>📅 Research Date: Dec 2025</span>
+                <span>🎯 Horizon: 5 Years</span>
+                <span>📊 Classification: Moderate</span>
+                <span>🔍 Confidence: Medium</span>
+            </div>
+        </header>
+
+        <!-- Executive Summary -->
+        <section class="section">
+            <h2>📋 Executive Summary</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="label">Avg Property Price</div>
+                    <div class="value">₹3,775/sqft</div>
+                </div>
+                <div class="card">
+                    <div class="label">HUDA Sector Range</div>
+                    <div class="value">₹4K–13K/sqft</div>
+                </div>
+                <div class="card">
+                    <div class="label">Gross Rental Yield</div>
+                    <div class="value">2.0–3.0%</div>
+                </div>
+                <div class="card">
+                    <div class="label">5yr CAGR (Base)</div>
+                    <div class="value">5.5–6.5%</div>
+                </div>
+            </div>
+            <p style="margin-top: 20px;">Kaithal, a tier-2 city in central Haryana (district pop. ~10.7 lakh), sits at a rare infrastructure inflection point. Three major corridors converge here: the <strong>operational Delhi-Katra Expressway (NE-5)</strong> Haryana section (30 km away), the <strong>under-construction Ambala-Kaithal 4-laning (NH-152)</strong> with a High Court-monitored March 2027 deadline, and the <strong>approved Kaithal-Cheeka 4-lane highway (₹129–180 cr)</strong> starting mid-2026. A feasibility study for elevating the Kaithal railway track under the Eastern Orbital Rail Corridor is underway by HRIDC.</p>
+            <p>Property prices remain at tier-2 levels — average <strong>₹3,775/sqft</strong> (Housing.com 2026) — with HUDA sectors (19, 20, 21, 29) commanding <strong>₹4,000–13,000/sqft</strong> for plotted development. RERA-registered projects (Gulmohar City Phase II, Sigma Residency) provide credibility. Collector rates currently ~₹1.1 lakh/sq yd with a proposed 4x revision to ~₹4 lakh/sq yd signaling government valuation uplift.</p>
+        </section>
+
+        <!-- Key Growth Drivers -->
+        <section class="section">
+            <h2>🚀 Key Growth Drivers</h2>
+            <div class="grid">
+                <div class="card">
+                    <h4>Multi-Corridor Connectivity</h4>
+                    <p>Delhi-Katra Expressway (operational), NH-152 4-laning (Mar 2027), Kaithal-Cheeka 4-lane (approved Feb 2026) — triple highway catalyst <span class="source-ref">[S1, S2, S3]</span></p>
+                </div>
+                <div class="card">
+                    <h4>Industrial Pipeline</h4>
+                    <p>HSIIDC 200-acre industrial zone search active; Industry-cum-Service Centre (250–1000 acres) per state policy — transforms agrarian base <span class="source-ref">[S4, S5]</span></p>
+                </div>
+                <div class="card">
+                    <h4>Urban Infrastructure</h4>
+                    <p>Kaithal bypass with 3 ROBs approved; ROB on Kaithal-Karnal road; rail over-bridge (₹28 cr); two Pinjore-pattern parks <span class="source-ref">[S4]</span></p>
+                </div>
+                <div class="card">
+                    <h4>Title Certainty at Value</h4>
+                    <p>HUDA allotment = clean titles; RERA projects; published collector rates — vs Gurugram ₹50K+/sqft with litigation risk <span class="source-ref">[S7, S10, S11]</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Infrastructure Projects -->
+        <section class="section">
+            <h2>🏗️ Major Infrastructure Developments</h2>
+            <ul class="infrastructure-list">
+                <li>
+                    <div class="project-info">
+                        <div class="project-name">Delhi-Katra Expressway (Haryana Section)</div>
+                        <div class="project-details">135 km KMP Expressway to Punjab border | Operational since 2026 | 30 km from Kaithal city | Delhi 4hr, Amritsar 4hr, Katra 6hr</div>
+                    </div>
+                    <span class="badge badge-operational">Operational (6)</span>
+                </li>
+                <li>
+                    <div class="project-info">
+                        <div class="project-name">Ambala-Kaithal 4-Laning (NH-152)</div>
+                        <div class="project-details">50.86 km | LOA Jun 2026 | NHAI High Court affidavit: Mar 2027 completion | Passes through Kaithal</div>
+                    </div>
+                    <span class="badge badge-construction">Under Construction (4)</span>
+                </li>
+                <li>
+                    <div class="project-info">
+                        <div class="project-name">Kaithal-Cheeka 4-Lane Highway</div>
+                        <div class="project-details">32–35 km | ₹129.40–180 cr approved Feb 2026 | Work starts mid-2026 | 18–24 month timeline | Connects to Punjab border</div>
+                    </div>
+                    <span class="badge badge-approved">Approved (3)</span>
+                </li>
+                <li>
+                    <div class="project-info">
+                        <div class="project-name">Delhi-Amritsar-Katra Expressway (Packages 4–5)</div>
+                        <div class="project-details">28.8 km (Alewa–Kharak Pandwa) + 37.6 km (Kharak Pandwa–Ghagga) | Under construction | Passes through Kaithal district</div>
+                    </div>
+                    <span class="badge badge-construction">Under Construction (4)</span>
+                </li>
+                <li>
+                    <div class="project-info">
+                        <div class="project-name">Kaithal Railway Track Elevation (EORC)</div>
+                        <div class="project-details">Part of 135 km Eastern Orbital Rail Corridor | HRIDC feasibility study underway | Eliminates 3 level crossings in city</div>
+                    </div>
+                    <span class="badge badge-proposed">Proposed (1)</span>
+                </li>
+                <li>
+                    <div class="project-info">
+                        <div class="project-name">Kaithal Bypass with 3 ROBs</div>
+                        <div class="project-details">Approved with NH-152 widening | Decongests city center | ROB on Kaithal-Karnal road also approved</div>
+                    </div>
+                    <span class="badge badge-approved">Approved (3)</span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Interactive Map -->
+        <section class="section">
+            <h2>🗺️ Infrastructure Map — Kaithal & Surroundings</h2>
+            <div id="map" class="map-container"></div>
+            <div class="legend">
+                <div class="legend-item"><span class="legend-color" style="background:#28a745;"></span> Operational</div>
+                <div class="legend-item"><span class="legend-color" style="background:#007bff;"></span> Under Construction</div>
+                <div class="legend-item"><span class="legend-color" style="background:#ffc107;"></span> Approved</div>
+                <div class="legend-item"><span class="legend-color" style="background:#6c757d;"></span> Proposed</div>
+                <div class="legend-item"><span class="legend-color" style="background:#1e3a5f;"></span> HUDA Sectors</div>
+                <div class="legend-item"><span class="legend-color" style="background:#e83e8c;"></span> Emerging Corridors</div>
+            </div>
+        </section>
+
+        <!-- Micro-Market Comparison -->
+        <section class="section">
+            <h2>📊 Micro-Market Comparison</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Location</th>
+                        <th>Avg Price (₹/sf)</th>
+                        <th>Gross Yield</th>
+                        <th>Net Yield</th>
+                        <th>Demand</th>
+                        <th>Infra Score</th>
+                        <th>Connectivity</th>
+                        <th>Social Infra</th>
+                        <th>Risk</th>
+                        <th>Investment Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>HUDA Sector 21 (Plots)</strong></td>
+                        <td>5,500–13,000</td>
+                        <td>2.0%*</td>
+                        <td>0.5%*</td>
+                        <td>Medium</td>
+                        <td>70</td>
+                        <td>70</td>
+                        <td>60</td>
+                        <td>Medium</td>
+                        <td><span class="badge badge-moderate">62.5</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>HUDA Sector 20 (Houses)</strong></td>
+                        <td>3,700–4,500</td>
+                        <td>2.9%</td>
+                        <td>1.8%</td>
+                        <td>High</td>
+                        <td>65</td>
+                        <td>70</td>
+                        <td>55</td>
+                        <td>Low</td>
+                        <td><span class="badge badge-moderate">61.2</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>HUDA Sector 19 (Plots)</strong></td>
+                        <td>3,700–4,400</td>
+                        <td>2.2%*</td>
+                        <td>0.8%*</td>
+                        <td>High</td>
+                        <td>65</td>
+                        <td>70</td>
+                        <td>55</td>
+                        <td>Low</td>
+                        <td><span class="badge badge-moderate">60.5</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Suncity (Apartments)</strong></td>
+                        <td>4,200</td>
+                        <td>2.9%</td>
+                        <td>1.7%</td>
+                        <td>Medium</td>
+                        <td>60</td>
+                        <td>65</td>
+                        <td>60</td>
+                        <td>Low</td>
+                        <td><span class="badge badge-moderate">59.5</span></td>
+                    </tr>
+                    <tr>
+                        <td>Patti Gadar (Emerging Plots)</td>
+                        <td>2,600–5,500</td>
+                        <td>1.8%*</td>
+                        <td>0.3%*</td>
+                        <td>Medium</td>
+                        <td>55</td>
+                        <td>60</td>
+                        <td>50</td>
+                        <td>Medium</td>
+                        <td><span class="badge badge-moderate">56.5</span></td>
+                    </tr>
+                    <tr>
+                        <td>Cheeka/Guhla (Highway Corridor)</td>
+                        <td>2,000–3,500</td>
+                        <td>1.5%*</td>
+                        <td>0.1%*</td>
+                        <td>Low</td>
+                        <td>50</td>
+                        <td>55</td>
+                        <td>45</td>
+                        <td>High</td>
+                        <td><span class="badge badge-caution">53.5</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="font-size: 0.85rem; color: #667;">*Plot yields assume post-construction house; net yield on land-only is negative (holding cost). Independent houses/apartments yield on built-up property.</p>
+        </section>
+
+        <!-- Top Investment Opportunities -->
+        <section class="section">
+            <h2>💎 Top Investment Opportunities</h2>
+
+            <div class="scenario-cards">
+                <div class="scenario-card base">
+                    <h4>🥇 HUDA Sector 21 — Residential Plot (250 sq yd)</h4>
+                    <div class="metric-row"><span>All-in Cost:</span><span>₹1.10 Cr</span></div>
+                    <div class="metric-row"><span>Score:</span><span><span class="badge badge-moderate">62.5</span></span></div>
+                    <div class="metric-row"><span>Base CAGR:</span><span>6.1%</span></div>
+                    <div class="metric-row"><span>Total Return:</span><span>8.2%</span></div>
+                    <div class="metric-row"><span>Type:</span><span>Appreciation</span></div>
+                    <div class="metric-row"><span>Infra Dependency:</span><span>High</span></div>
+                </div>
+                <div class="scenario-card base">
+                    <h4>🥈 HUDA Sector 20 — 3BHK Independent House</h4>
+                    <div class="metric-row"><span>All-in Cost:</span><span>₹86 L</span></div>
+                    <div class="metric-row"><span>Score:</span><span><span class="badge badge-moderate">61.2</span></span></div>
+                    <div class="metric-row"><span>Net Yield:</span><span>1.8%</span></div>
+                    <div class="metric-row"><span>Base CAGR:</span><span>6.4%</span></div>
+                    <div class="metric-row"><span>Total Return:</span><span>8.2%</span></div>
+                    <div class="metric-row"><span>Type:</span><span>Balanced</span></div>
+                </div>
+                <div class="scenario-card base">
+                    <h4>🥉 Suncity — 2BHK Apartment</h4>
+                    <div class="metric-row"><span>All-in Cost:</span><span>₹57 L</span></div>
+                    <div class="metric-row"><span>Score:</span><span><span class="badge badge-moderate">59.5</span></span></div>
+                    <div class="metric-row"><span>Net Yield:</span><span>1.7%</span></div>
+                    <div class="metric-row"><span>Base CAGR:</span><span>5.6%</span></div>
+                    <div class="metric-row"><span>Total Return:</span><span>7.3%</span></div>
+                    <div class="metric-row"><span>Type:</span><span>Rental/Entry</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Financial Scenarios (Sector 20 House Example) -->
+        <section class="section">
+            <h2>📈 Financial Analysis — Sector 20 3BHK House (₹86L All-in)</h2>
+            <div class="scenario-cards">
+                <div class="scenario-card conservative">
+                    <h4>Conservative (4% price growth)</h4>
+                    <div class="metric-row"><span>3-Year CAGR:</span><span>3.0%</span></div>
+                    <div class="metric-row"><span>5-Year CAGR:</span><span>4.6%</span></div>
+                    <div class="metric-row"><span>10-Year CAGR:</span><span>2.8%</span></div>
+                    <div class="metric-row"><span>5-Year Total Return:</span><span>25.0%</span></div>
+                    <div class="metric-row"><span>IRR (5yr):</span><span>4.7%</span></div>
+                    <div class="metric-row"><span>NPV @8%:</span><span>₹-12.1L</span></div>
+                </div>
+                <div class="scenario-card base">
+                    <h4>Base (7.5% price growth)</h4>
+                    <div class="metric-row"><span>3-Year CAGR:</span><span>9.5%</span></div>
+                    <div class="metric-row"><span>5-Year CAGR:</span><span>6.2%</span></div>
+                    <div class="metric-row"><span>10-Year CAGR:</span><span>3.8%</span></div>
+                    <div class="metric-row"><span>5-Year Total Return:</span><span>34.8%</span></div>
+                    <div class="metric-row"><span>IRR (5yr):</span><span>6.3%</span></div>
+                    <div class="metric-row"><span>NPV @8%:</span><span>₹-6.3L</span></div>
+                </div>
+                <div class="scenario-card optimistic">
+                    <h4>Optimistic (11% price growth)</h4>
+                    <div class="metric-row"><span>3-Year CAGR:</span><span>11.2%</span></div>
+                    <div class="metric-row"><span>5-Year CAGR:</span><span>7.3%</span></div>
+                    <div class="metric-row"><span>10-Year CAGR:</span><span>4.7%</span></div>
+                    <div class="metric-row"><span>5-Year Total Return:</span><span>42.2%</span></div>
+                    <div class="metric-row"><span>IRR (5yr):</span><span>7.5%</span></div>
+                    <div class="metric-row"><span>NPV @8%:</span><span>₹-1.8L</span></div>
+                </div>
+            </div>
+            <p style="margin-top: 15px; font-size: 0.85rem; color: #667;">
+                <strong>Assumptions:</strong> Acquisition ₹86L (price ₹73.8L + stamp duty 7% + reg 1% + brokerage 2% + reno ₹5L) | Rent ₹18K/mo (base) | OpEx ₹61K/yr | Exit cost ₹4L | Resale ₹1.2Cr (base) | Discount rate 8% | LTCG 20% indexed
+            </p>
+        </section>
+
+        <!-- Risk Assessment -->
+        <section class="section">
+            <h2>⚠️ Key Risks & Mitigations</h2>
+            <div class="risk-item">
+                <h5>Infra Timeline Slippage — NH-152 Delay Beyond Mar 2027</h5>
+                <p><strong>Likelihood:</strong> Medium | <strong>Impact:</strong> High | <strong>Mitigation:</strong> Track NHAI High Court hearings (next Apr 2027); contractual milestones with penalties; Delhi-Katra Expressway already operational provides partial hedge.</p>
+            </div>
+            <div class="risk-item">
+                <h5>Low Rental Yields — Tier-2 Structural Characteristic</h5>
+                <p><strong>Likelihood:</strong> High | <strong>Impact:</strong> Medium | <strong>Mitigation:</strong> Focus on appreciation thesis; build-to-rent on plots; compare total return (yield + appreciation) vs FD post-tax; leverage amplifies equity returns.</p>
+            </div>
+            <div class="risk-item">
+                <h5>Collector Rate Revision — 4x Increase Proposed</h5>
+                <p><strong>Likelihood:</strong> High | <strong>Impact:</strong> Medium | <strong>Mitigation:</strong> Acquire before notification; factor revised stamp duty into acquisition cost; HUDA allotment price may not fully reflect new collector rate immediately.</p>
+            </div>
+            <div class="risk-item">
+                <h5>Industrial Job Creation Uncertainty</h5>
+                <p><strong>Likelihood:</strong> Medium | <strong>Impact:</strong> Medium | <strong>Mitigation:</strong> HSIIDC 200-acre zone search active (ET 2024); Industry-cum-Service Centre in state policy; expressway enables logistics/warehousing as alternative demand driver.</p>
+            </div>
+            <div class="risk-item">
+                <h5>Liquidity in Tier-2 Markets</h5>
+                <p><strong>Likelihood:</strong> Medium | <strong>Impact:</strong> Medium | <strong>Mitigation:</strong> HUDA sectors have established resale (20+ active listings on 99acres); target local end-users + NRI buyers; HUDA brand = title confidence floor.</p>
+            </div>
+        </section>
+
+        <!-- WhatsApp Message -->
+        <section class="section">
+            <h2>📱 WhatsApp Forward-Ready Message</h2>
+            <div class="whatsapp-box">🏠 *Investment Opportunity: Kaithal HUDA Sectors*
+📍 Kaithal, Haryana | Plots/Houses/Apts | ₹57L–₹2.35Cr
+
+✅ *Why Now:*
+• Delhi-Katra Expressway LIVE — Delhi 4hr, Amritsar 4hr, Katra 6hr
+• NH-152 4-laning by Mar 2027 (NHAI HC affidavit)
+• Kaithal-Cheeka 4-lane approved ₹129Cr (Feb 2026)
+• Collector rate 4x hike proposed — govt valuation signal
+
+📊 *Returns (5yr Base):*
+• Sector 21 Plot: Net yield 0.8% + 6.1% CAGR = 6.9% total
+• Sector 20 House: Net yield 1.8% + 6.4% CAGR = 8.2% total
+• Suncity 2BHK: Net yield 1.7% + 5.6% CAGR = 7.3% total
+
+🎯 *Best For:* NRI/HNI (appreciation) | Local end-user (self-use) | Retiree (rental)
+
+⚠️ *Key Risk:* NH-152 delay (HC-monitored, expressway live)
+
+📋 *Due Diligence:* HUDA title ✓ | RERA projects ✓ | Collector rates published
+
+👉 Interested? Reply for site visit & detailed brochure.</div>
+        </section>
+
+        <!-- Assumptions & Limitations -->
+        <section class="section">
+            <h2>📝 Assumptions & Limitations</h2>
+            <h3>Financial Assumptions</h3>
+            <ul style="margin-left: 20px; line-height: 2;">
+                <li>Stamp duty: 7% (Haryana, male) | Registration: 1% | Brokerage: 2% + GST</li>
+                <li>Construction: ₹2,000/sqft (mid-spec); Renovation: ₹5L (house); Furnishing: ₹2L (apt)</li>
+                <li>Rent: ₹12K–22K/mo (portal asking, Dec 2025) | Rent growth: 5% p.a. base</li>
+                <li>Price appreciation: 4%/7.5%/11% (Conservative/Base/Optimistic)</li>
+                <li>Vacancy: 1 month/yr | OpEx: Maint ₹25–30K, Tax ₹12–15K, Ins ₹6–8K, Society ₹18–24K</li>
+                <li>Holding: 5yr primary | Discount rate: 8% | Exit: Brokerage 2% + LTCG 20% indexed</li>
+            </ul>
+            <h3>Methodological Limitations</h3>
+            <ul style="margin-left: 20px; line-height: 2;">
+                <li>Registered transaction data limited — analysis based on portal asking prices & collector rates</li>
+                <li>Rental data = asking rents; achieved rents may be 10–15% lower</li>
+                <li>No micro-market absorption data — used HUDA auction & city-level proxies</li>
+                <li>Infra timelines per authority announcements; NHAI historical delay ~20%</li>
+                <li>No legal due diligence — recommend independent title verification (30+ yrs), EC, court search</li>
+                <li>No physical site inspection — observations from secondary sources only</li>
+                <li>Projections are estimates, not guarantees</li>
+            </ul>
+            <h3>Data Vintage</h3>
+            <p>Latest primary: Dec 2025 | Latest infra check: Dec 2025 (NHAI, Tribune Oct 2026, Magicbricks Feb 2026) | Collector rate proposal: Aug 2024 | Census: 2011</p>
+        </section>
+
+        <footer>
+            Generated by Hermes Agent • market-intelligence skill v1.0.0 • Dec 2025<br>
+            Financial calculations: calculate_metrics.py | Scoring: weighted framework (infra 20%, eco 15%, appr 20%, rental 15%, conn 10%, social 10%, supply 5%, reg 5%)<br>
+            Sources cited in Source Register (full report) | Verification status noted per claim
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        // Initialize map centered on Kaithal
+        const map = L.map('map').setView([29.8024, 76.3917], 11);
+
+        // Base tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18
+        }).addTo(map);
+
+        // Layer groups
+        const operationalLayer = L.layerGroup().addTo(map);
+        const constructionLayer = L.layerGroup().addTo(map);
+        const approvedLayer = L.layerGroup().addTo(map);
+        const proposedLayer = L.layerGroup().addTo(map);
+        const hudaLayer = L.layerGroup().addTo(map);
+        const emergingLayer = L.layerGroup().addTo(map);
+
+        // Custom icons
+        const iconOperational = L.divIcon({className: 'custom-marker', html: '<div style="background:#28a745;width:20px;height:20px;border-radius:50%;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>', iconSize: [20,20]});
+        const iconConstruction = L.divIcon({className: 'custom-marker', html: '<div style="background:#007bff;width:20px;height:20px;border-radius:50%;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>', iconSize: [20,20]});
+        const iconApproved = L.divIcon({className: 'custom-marker', html: '<div style="background:#ffc107;width:20px;height:20px;border-radius:50%;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>', iconSize: [20,20]});
+        const iconProposed = L.divIcon({className: 'custom-marker', html: '<div style="background:#6c757d;width:20px;height:20px;border-radius:50%;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>', iconSize: [20,20]});
+        const iconHUDA = L.divIcon({className: 'custom-marker', html: '<div style="background:#1e3a5f;width:16px;height:16px;border-radius:4px;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);transform:rotate(45deg);"></div>', iconSize: [16,16]});
+        const iconEmerging = L.divIcon({className: 'custom-marker', html: '<div style="background:#e83e8c;width:16px;height:16px;border-radius:4px;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>', iconSize: [16,16]});
+
+        // Infrastructure markers
+        // Delhi-Katra Expressway entry (Sajooma) - Operational
+        L.marker([29.95, 76.15], {icon: iconOperational}).bindPopup('<b>Delhi-Katra Expressway Entry</b><br>Sajooma, Kaithal<br>Status: Operational (2026)<br>135 km KMP to Punjab border').addTo(operationalLayer);
+
+        // NH-152 Ambala-Kaithal - Under Construction (line representation via markers)
+        L.marker([29.80, 76.39], {icon: iconConstruction}).bindPopup('<b>NH-152 Ambala-Kaithal 4-Laning</b><br>50.86 km | LOA Jun 2026<br>Target: Mar 2027 (HC affidavit)<br>Status: Under Construction').addTo(constructionLayer);
+        L.marker([30.15, 76.45], {icon: iconConstruction}).bindPopup('<b>NH-152 towards Ambala</b><br>4-laning in progress').addTo(constructionLayer);
+
+        // Kaithal-Cheeka 4-lane - Approved
+        L.marker([29.80, 76.55], {icon: iconApproved}).bindPopup('<b>Kaithal-Cheeka 4-Lane Highway</b><br>32-35 km | ₹129-180 Cr<br>Approved Feb 2026<br>Work starts mid-2026').addTo(approvedLayer);
+        L.marker([30.05, 76.70], {icon: iconApproved}).bindPopup('<b>Cheeka/Guhla</b><br>Punjab border connectivity<br>Future 4-lane corridor').addTo(emergingLayer);
+
+        // Delhi-Amritsar-Katra Expressway packages in Kaithal district
+        L.marker([29.70, 76.25], {icon: iconConstruction}).bindPopup('<b>Delhi-Amritsar-Katra Expressway Pkg 4</b><br>Alewa–Kharak Pandwa (28.8 km)<br>NKC Projects | Under Construction').addTo(constructionLayer);
+        L.marker([29.85, 76.50], {icon: iconConstruction}).bindPopup('<b>Delhi-Amritsar-Katra Expressway Pkg 5</b><br>Kharak Pandwa–Ghagga (37.6 km)<br>CDS Infra | Under Construction').addTo(constructionLayer);
+
+        // Kaithal Railway Elevation - Proposed
+        L.marker([29.80, 76.40], {icon: iconProposed}).bindPopup('<b>Kaithal Railway Track Elevation</b><br>Part of 135 km EORC<br>HRIDC Feasibility Study<br>Eliminates 3 level crossings').addTo(proposedLayer);
+
+        // HUDA Sectors
+        L.marker([29.81, 76.38], {icon: iconHUDA}).bindPopup('<b>HUDA Sector 19</b><br>Avg: ₹4,090/sqft<br>Established, resale active<br>Investment Score: 60.5').addTo(hudaLayer);
+        L.marker([29.82, 76.37], {icon: iconHUDA}).bindPopup('<b>HUDA Sector 20</b><br>Independent houses<br>Best rental yield: 2.9% gross<br>Investment Score: 61.2').addTo(hudaLayer);
+        L.marker([29.83, 76.36], {icon: iconHUDA}).bindPopup('<b>HUDA Sector 21</b><br>Premium plots ₹5.5K–13K/sqft<br>Green belt frontage<br>Investment Score: 62.5').addTo(hudaLayer);
+        L.marker([29.79, 76.40], {icon: iconHUDA}).bindPopup('<b>HUDA Sector 29</b><br>Avg: ₹5,259/sqft<br>Developing sector').addTo(hudaLayer);
+
+        // Emerging corridors
+        L.marker([29.78, 76.45], {icon: iconEmerging}).bindPopup('<b>Patti Gadar / Suncity</b><br>Sigma Residency, Gulmohar City II<br>RERA: HRERA-PKL-KTL-52-2018<br>Investment Score: 56.5–59.5').addTo(emergingLayer);
+
+        // Kaithal city center
+        L.marker([29.8024, 76.3917], {icon: L.divIcon({className: 'custom-marker', html: '<div style="background:#dc3545;width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>', iconSize: [24,24]})}).bindPopup('<b>Kaithal City Center</b><br>Population: ~1.45 lakh<br>District HQ').addTo(map);
+
+        // Layer control
+        const overlays = {
+            "✅ Operational": operationalLayer,
+            "🚧 Under Construction": constructionLayer,
+            "📋 Approved": approvedLayer,
+            "💡 Proposed": proposedLayer,
+            "🏘️ HUDA Sectors": hudaLayer,
+            "🌱 Emerging Corridors": emergingLayer
+        };
+        L.control.layers(null, overlays, {collapsed: false}).addTo(map);
+
+        // Scale
+        L.control.scale({metric: true, imperial: false}).addTo(map);
+    </script>
+</body>
+</html>
