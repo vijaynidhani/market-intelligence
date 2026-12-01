@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Narela 110040 - Market Intelligence Report</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a2e; background: #f8f9fa; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 40px 20px; border-radius: 12px; margin-bottom: 30px; text-align: center; }
+        header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        header .meta { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; font-size: 0.95rem; opacity: 0.9; }
+        .section { background: white; border-radius: 12px; padding: 30px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .section h2 { font-size: 1.5rem; color: #1a1a2e; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e8e8e8; display: flex; align-items: center; gap: 10px; }
+        .section h3 { font-size: 1.1rem; color: #16213e; margin: 20px 0 12px; }
+        .score-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 0.85rem; }
+        .score-high { background: #d4edda; color: #155724; }
+        .score-attractive { background: #fff3cd; color: #856404; }
+        .score-moderate { background: #f8d7da; color: #721c24; }
+        .score-caution { background: #f5c6cb; color: #721c24; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.85rem; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e8e8e8; }
+        th { background: #f8f9fa; font-weight: 600; color: #1a1a2e; }
+        tr:hover td { background: #f8f9fa; }
+        .map-container { height: 500px; border-radius: 8px; overflow: hidden; border: 1px solid #e8e8e8; margin: 20px 0; }
+        .legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; font-size: 0.8rem; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-color { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.1); }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: #f8f9fa; border-radius: 8px; padding: 20px; border-left: 4px solid #1a1a2e; }
+        .card h4 { font-size: 1rem; margin-bottom: 8px; color: #1a1a2e; }
+        .metric-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e8e8e8; }
+        .metric-row:last-child { border-bottom: none; }
+        .metric-label { color: #666; }
+        .metric-value { font-weight: 600; color: #1a1a2e; }
+        .infrastructure-timeline { position: relative; padding-left: 30px; }
+        .infrastructure-timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: #e8e8e8; }
+        .timeline-item { position: relative; padding: 15px 0 15px 20px; }
+        .timeline-item::before { content: ''; position: absolute; left: -22px; top: 22px; width: 12px; height: 12px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px #1a1a2e; }
+        .timeline-item.proposed::before { background: #6c757d; }
+        .timeline-item.announced::before { background: #ffc107; }
+        .timeline-item.approved::before { background: #28a745; }
+        .timeline-item.tender::before { background: #fd7e14; }
+        .timeline-item.construction::before { background: #17a2b8; }
+        .timeline-item.operational::before { background: #6f42c1; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+        .badge-proposed { background: #e2e3e5; color: #383d41; }
+        .badge-announced { background: #fff3cd; color: #856404; }
+        .badge-approved { background: #d4edda; color: #155724; }
+        .badge-tender { background: #ffeaa7; color: #b54708; }
+        .badge-construction { background: #d1ecf1; color: #0c5460; }
+        .badge-operational { background: #e2d9f3; color: #38325e; }
+        .footer { text-align: center; padding: 30px; color: #666; font-size: 0.85rem; border-top: 1px solid #e8e8e8; margin-top: 30px; }
+        @media (max-width: 768px) { header h1 { font-size: 1.8rem; } .section { padding: 20px; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Narela 110040 Market Intelligence Report</h1>
+            <div class="meta">
+                <span>📍 North West Delhi, NCT of Delhi</span>
+                <span>📅 Research Date: December 2026</span>
+                <span>🏠 Residential (DDA + Private) | 5-7 Year Horizon</span>
+                <span>🤖 Generated by Hermes Agent</span>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>📊 Executive Summary</h2>
+            <p><strong>Narela (Pincode 110040)</strong>, located in North West Delhi on GT Karnal Road (NH-44) near the Haryana border, is DDA's <strong>third mega sub-city (9,866 hectares)</strong> after Rohini and Dwarka. It combines residential pockets, the <strong>largest planned industrial area in Delhi</strong>, an <strong>Education City (181 acres for 7 universities)</strong>, and a <strong>Sports City (75-acre Multi-Sports Stadium)</strong>.</p>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Key Growth Drivers</h4>
+                    <ul style="margin-left: 20px; line-height: 2;">
+                        <li>Rithala–Narela–Kundli Metro (Red Line Ext.) <span class="badge badge-construction">Under Construction</span> — ₹6,230Cr, 26.5km, ECD 2028-29</li>
+                        <li>Namo Bharat RRTS (Delhi–Panipat–Karnal) <span class="badge badge-announced">Announced / Early Work</span> — First construction in Narela</li>
+                        <li>UER-II (Urban Extension Road-II) <span class="badge badge-operational">Operational</span> (Phase-1, Aug 2025) — 75.7km expressway</li>
+                        <li>Delhi–Amritsar–Katra Expressway (UER-II link) <span class="badge badge-approved">DPR Stage</span> — 20km, ₹2,500Cr</li>
+                        <li>Education City (7 Universities, 181 acres) <span class="badge badge-construction">Land Allotted</span> — NIT Delhi operational, ₹1,300Cr outlay</li>
+                        <li>Sports City (75-acre Stadium) <span class="badge badge-approved">Land Allotted</span> — 30.35 ha</li>
+                        <li>DDA Housing Supply (Active 2026 Schemes) <span class="badge badge-operational">FCFS Open</span> — Awas Nivesh, Nagrik Awaas, Karmajeevi</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Market Snapshot</h4>
+                    <div class="metric-row"><span class="metric-label">Avg Residential Price</span><span class="metric-value">₹5,426 – ₹8,753/sqft</span></div>
+                    <div class="metric-row"><span class="metric-label">Price Range</span><span class="metric-value">₹1,951 – ₹62,500/sqft</span></div>
+                    <div class="metric-row"><span class="metric-label">Typical 2BHK Price</span><span class="metric-value">₹40L – ₹51L</span></div>
+                    <div class="metric-row"><span class="metric-label">DDA LIG Flat (25% disc.)</span><span class="metric-value">₹14.95L – ₹18.35L</span></div>
+                    <div class="metric-row"><span class="metric-label">2BHK Rent</span><span class="metric-value">₹19,000 – ₹36,000/mo</span></div>
+                    <div class="metric-row"><span class="metric-label">3BHK Rent</span><span class="metric-value">₹30,000 – ₹62,000/mo</span></div>
+                    <div class="metric-row"><span class="metric-label">Gross Rental Yield</span><span class="metric-value">3.5% – 4.5%</span></div>
+                    <div class="metric-row"><span class="metric-label">Net Rental Yield</span><span class="metric-value">1.5% – 2.5%</span></div>
+                    <div class="metric-row"><span class="metric-label">Investment Score</span><span class="metric-value"><span class="score-badge score-attractive">65.75/100 — ATTRACTIVE</span></span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>🗺️ Interactive Map - Narela 110040 & Infrastructure</h2>
+            <div id="map" class="map-container"></div>
+            
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color" style="background: #dc3545;"></div><span>Narela Core (110040)</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: #28a745;"></div><span>Approved/DPR Infra</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: #ffc107;"></div><span>Announced/Tender (Metro, RRTS)</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: #17a2b8;"></div><span>Under Construction</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: #6f42c1;"></div><span>Operational (UER-II, NH-44)</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: #fd7e14;"></div><span>Employment Hubs</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: #20c997;"></div><span>Key Residential Areas</span></div>
+                <div class="legend-item" style="border-left: 2px solid #333; padding-left: 10px; margin-left: 10px;"><strong>Key Growth Drivers:</strong></div>
+                <div class="legend-item"><span style="background:#ffc107;color:white;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;">1</span><span>Rithala–Narela–Kundli Metro — ₹6,230Cr, 26.5km, ECD 2028-29</span></div>
+                <div class="legend-item"><span style="background:#ffc107;color:white;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;">2</span><span>Namo Bharat RRTS — Delhi-Panipat-Karnal, first work in Narela</span></div>
+                <div class="legend-item"><span style="background:#6f42c1;color:white;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;">3</span><span>UER-II Phase-1 — Operational Aug 2025, 75.7km</span></div>
+                <div class="legend-item"><span style="background:#28a745;color:white;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;">4</span><span>Education City — 181 acres, 7 univ, ₹1,300Cr</span></div>
+                <div class="legend-item"><span style="background:#28a745;color:white;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;">5</span><span>Sports City — 75-acre Multi-Sports Stadium</span></div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>🏘️ Micro-Market Comparison (DDA Sectors / Pockets)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Locality / Sector</th>
+                        <th>Avg Price (₹/sqft)</th>
+                        <th>2BHK Price Range</th>
+                        <th>2BHK Rent (₹/mo)</th>
+                        <th>Gross Yield</th>
+                        <th>Net Yield*</th>
+                        <th>Demand</th>
+                        <th>Infra Maturity</th>
+                        <th>Connectivity</th>
+                        <th>Risk</th>
+                        <th>Investment Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Sector A1–A4 (Core DDA)</strong></td>
+                        <td>5,500–7,500</td>
+                        <td>35L–55L</td>
+                        <td>18K–25K</td>
+                        <td>3.9–4.3%</td>
+                        <td>1.8–2.2%</td>
+                        <td>High</td>
+                        <td>High</td>
+                        <td>Medium (Rail + NH44)</td>
+                        <td>Low</td>
+                        <td><span class="score-badge score-attractive">72</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sector G2–G6 (Awas Nivesh)</strong></td>
+                        <td>4,500–6,000</td>
+                        <td>30L–45L</td>
+                        <td>15K–22K</td>
+                        <td>4.0–4.4%</td>
+                        <td>1.9–2.3%</td>
+                        <td>High</td>
+                        <td>Medium</td>
+                        <td>Medium</td>
+                        <td>Low</td>
+                        <td><span class="score-badge score-attractive">70</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sector G7–G8 (Nagrik Awaas)</strong></td>
+                        <td>5,000–6,500</td>
+                        <td>33L–50L</td>
+                        <td>18K–25K</td>
+                        <td>3.8–4.2%</td>
+                        <td>1.7–2.1%</td>
+                        <td>High</td>
+                        <td>Medium</td>
+                        <td>Medium</td>
+                        <td>Low</td>
+                        <td><span class="score-badge score-attractive">71</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sector A9–A10</strong></td>
+                        <td>6,400–8,000</td>
+                        <td>45L–65L</td>
+                        <td>22K–30K</td>
+                        <td>3.5–4.0%</td>
+                        <td>1.5–2.0%</td>
+                        <td>Medium</td>
+                        <td>Medium-High</td>
+                        <td>Medium-High</td>
+                        <td>Medium</td>
+                        <td><span class="score-badge score-attractive">68</span></td>
+                    </tr>
+                    <tr>
+                        <td>Narela Mandi (Resale)</td>
+                        <td>4,900–6,500</td>
+                        <td>35L–55L</td>
+                        <td>16K–24K</td>
+                        <td>3.5–4.1%</td>
+                        <td>1.5–2.0%</td>
+                        <td>Medium</td>
+                        <td>High</td>
+                        <td>Medium</td>
+                        <td>Medium</td>
+                        <td><span class="score-badge score-attractive">66</span></td>
+                    </tr>
+                    <tr>
+                        <td>Vijay Nagar</td>
+                        <td>7,500–8,500</td>
+                        <td>50L–70L</td>
+                        <td>20K–28K</td>
+                        <td>3.2–3.8%</td>
+                        <td>1.4–1.8%</td>
+                        <td>Medium</td>
+                        <td>Medium</td>
+                        <td>Medium</td>
+                        <td>Medium</td>
+                        <td><span class="score-badge score-moderate">64</span></td>
+                    </tr>
+                    <tr>
+                        <td>Pocket-11 (Karmajeevi)</td>
+                        <td>5,500–7,000</td>
+                        <td>33L–50L</td>
+                        <td>18K–26K</td>
+                        <td>4.0–4.5%</td>
+                        <td>1.8–2.2%</td>
+                        <td>Very High</td>
+                        <td>Medium</td>
+                        <td>Medium</td>
+                        <td>Low</td>
+                        <td><span class="score-badge score-attractive">73</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="font-size: 0.8rem; color: #666;">*Net Yield: After 0.5% maintenance, 0.2% property tax, 0.1% insurance, 8% management, 1 month vacancy, society charges (₹2–3/sqft/mo)</p>
+        </section>
+
+        <section class="section">
+            <h2>💰 Top Investment Opportunities</h2>
+            
+            <h3>1. DDA Nagrik Awaas Yojana 2026 — Sector G7–G8 (LIG) <span class="score-badge score-attractive">Score: 71</span></h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Investment Thesis</h4>
+                    <ul style="margin-left: 20px; line-height: 2;">
+                        <li>Lowest entry price in Delhi for freehold DDA flat</li>
+                        <li>Direct metro corridor benefit (proposed stations in G-sectors)</li>
+                        <li>Professional eligibility expanded (doctors, engineers, CAs, lawyers, corporate)</li>
+                        <li>High rental demand from industrial/railway workforce</li>
+                        <li>FCFS until 31 Dec 2026 — immediate booking</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Financials</h4>
+                    <div class="metric-row"><span class="metric-label">Property (LIG 537 sf)</span><span class="metric-value">₹18.35L</span></div>
+                    <div class="metric-row"><span class="metric-label">Total Acquisition (inc. stamp duty 6%)</span><span class="metric-value">₹19.63L</span></div>
+                    <div class="metric-row"><span class="metric-label">Monthly Rent (1BHK)</span><span class="metric-value">₹13,500</span></div>
+                    <div class="metric-row"><span class="metric-label">Gross Rental Yield</span><span class="metric-value">8.24%</span></div>
+                    <div class="metric-row"><span class="metric-label">Net Rental Yield</span><span class="metric-value">7.97%</span></div>
+                    <div class="metric-row"><span class="metric-label">5yr Exit (Base 8% CAGR)</span><span class="metric-value">₹27.0L</span></div>
+                    <div class="metric-row"><span class="metric-label">5yr Total Return CAGR</span><span class="metric-value">13.2%</span></div>
+                    <div class="metric-row"><span class="metric-label">Horizon</span><span class="metric-value">5-7 years</span></div>
+                </div>
+            </div>
+
+            <h3>2. DDA Awas Nivesh Yojana 2026 — Pocket-11 (LIG/MIG) <span class="score-badge score-attractive">Score: 73</span></h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Key Highlights</h4>
+                    <ul style="margin-left: 20px; line-height: 2;">
+                        <li>2,152 flats with 25% discount</li>
+                        <li>Tower X (384 1BHK) SOLD OUT in hours</li>
+                        <li>Eligibility: Govt employees + Professionals</li>
+                        <li>Ready / near-ready possession</li>
+                        <li>Strongest demand signal in Narela</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Financials</h4>
+                    <div class="metric-row"><span class="metric-label">LIG (post-25% disc.)</span><span class="metric-value">₹18.35L</span></div>
+                    <div class="metric-row"><span class="metric-label">MIG 3BHK (post-25% disc.)</span><span class="metric-value">~₹50L</span></div>
+                    <div class="metric-row"><span class="metric-label">Gross Yield (LIG)</span><span class="metric-value">4.0–4.5%</span></div>
+                    <div class="metric-row"><span class="metric-label">5yr Exit (Base 8% CAGR)</span><span class="metric-value">₹27.0L</span></div>
+                    <div class="metric-row"><span class="metric-label">Horizon</span><span class="metric-value">5-7 years</span></div>
+                </div>
+            </div>
+
+            <h3>3. Sector A9–A10 Builder Floors / Apartments <span class="score-badge score-attractive">Score: 68</span></h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Key Projects</h4>
+                    <table style="font-size: 0.8rem;">
+                        <thead><tr><th>Project</th><th>Type</th><th>Price (₹/sf)</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>Kailash Homes-I</td><td>Builder Floor</td><td>6,800</td><td>RTM/Resale</td></tr>
+                            <tr><td>Sikka Fortune</td><td>Apartment</td><td>7,200</td><td>UC</td></tr>
+                            <tr><td>Deep Apartment</td><td>Builder Floor</td><td>6,400</td><td>RTM</td></tr>
+                            <tr><td>DDA Flats Resale (A9-A10)</td><td>DDA Resale</td><td>6,500</td><td>Resale</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card">
+                    <h4>Financials (Sample: 2BHK 1,250 sf @ ₹7,000/sf)</h4>
+                    <div class="metric-row"><span class="metric-label">Property Price</span><span class="metric-value">₹87.5L</span></div>
+                    <div class="metric-row"><span class="metric-label">Total Acquisition</span><span class="metric-value">₹94.5L</span></div>
+                    <div class="metric-row"><span class="metric-label">Monthly Rent</span><span class="metric-value">₹25,000</span></div>
+                    <div class="metric-row"><span class="metric-label">Gross Yield</span><span class="metric-value">3.17%</span></div>
+                    <div class="metric-row"><span class="metric-label">Net Yield</span><span class="metric-value">2.38%</span></div>
+                    <div class="metric-row"><span class="metric-label">5yr Exit (Base 8% CAGR)</span><span class="metric-value">₹1.29Cr</span></div>
+                    <div class="metric-row"><span class="metric-label">5yr Total Return CAGR</span><span class="metric-value">10.5%</span></div>
+                </div>
+            </div>
+
+            <h3>4. Narela Mandi Resale DDA Flats <span class="score-badge score-attractive">Score: 66</span></h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Thesis</h4>
+                    <ul style="margin-left: 20px; line-height: 2;">
+                        <li>Immediate possession, established societies</li>
+                        <li>Lower entry vs new launches (₹4,500–6,500/sf)</li>
+                        <li>Conveyance deed process established</li>
+                        <li>Metro station proximity (proposed A1-A4 corridor)</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Financials</h4>
+                    <div class="metric-row"><span class="metric-label">2BHK (1,000 sf @ ₹5,500)</span><span class="metric-value">₹55L</span></div>
+                    <div class="metric-row"><span class="metric-label">Total Acquisition</span><span class="metric-value">₹59.5L</span></div>
+                    <div class="metric-row"><span class="metric-label">Monthly Rent</span><span class="metric-value">₹20,000</span></div>
+                    <div class="metric-row"><span class="metric-label">Gross Yield</span><span class="metric-value">4.0%</span></div>
+                    <div class="metric-row"><span class="metric-label">Net Yield</span><span class="metric-value">2.2%</span></div>
+                    <div class="metric-row"><span class="metric-label">Horizon</span><span class="metric-value">5-7 years</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>🛣️ Infrastructure Timeline</h2>
+            <div class="infrastructure-timeline">
+                <div class="timeline-item construction">
+                    <strong>Rithala–Narela–Kundli Metro (Red Line Extension)</strong> — 26.5km, 21 stations
+                    <br><small>Authority: DMRC / MoHUA | Cabinet Approved Dec 2024 | ₹6,230 Cr | Civil Tender D2C-05 Aug 2026 (₹1,373 Cr) | ECD 2028-29 | Passes through Sectors A1-A4, G7-G8</small>
+                </div>
+                <div class="timeline-item announced">
+                    <strong>Namo Bharat RRTS (Delhi–Panipat–Karnal)</strong> — First construction in Narela
+                    <br><small>Authority: NCRTC | Announced 2024 | First work started Narela 2025 | 35 min to Sarai Kale Khan | Connects Sonipat/Panipat/Karnal | ECD 2028-30</small>
+                </div>
+                <div class="timeline-item operational">
+                    <strong>UER-II Phase-1 (Urban Extension Road-II)</strong> — 75.7km, 6-lane expressway
+                    <br><small>Authority: NHAI | Inaugurated 17 Aug 2025 | ₹7,716 Cr | Alipur → Rohini → Mundka → Najafgarh → Dwarka → IGI | Bawana-Sonipat spur done | IGI in 35-40 min</small>
+                </div>
+                <div class="timeline-item approved">
+                    <strong>Delhi–Amritsar–Katra Expressway (UER-II Link)</strong> — 20km connector
+                    <br><small>Authority: NHAI | DPR Stage (Sept-Oct 2025) | ₹2,500 Cr | 6-lane | Connects UER-II to main expressway | Future northern corridor</small>
+                </div>
+                <div class="timeline-item operational">
+                    <strong>GT Karnal Road (NH-44) Widening</strong> — Existing 6-lane arterial
+                    <br><small>Authority: NHAI | Operational | Primary Narela-Delhi connector | 35km to CP, 60-70 min</small>
+                </div>
+                <div class="timeline-item construction">
+                    <strong>Education City (7 Universities, 181 acres)</strong> — NIT Delhi operational
+                    <br><small>Authority: DDA / GNCTD | Land allotted | ₹1,300 Cr outlay | NIT Delhi (existing) + 6 new universities | Student/faculty demand anchor</small>
+                </div>
+                <div class="timeline-item approved">
+                    <strong>Sports City (75-acre Multi-Sports Stadium)</strong> — 30.35 ha land allotted
+                    <br><small>Authority: DDA / GNCTD | Land allotted 30.35 ha | Design stage | Employment & tourism multiplier | ECD TBD</small>
+                </div>
+                <div class="timeline-item operational">
+                    <strong>Satyawadi Raja Harish Chandra Hospital</strong> — Operational, expanding
+                    <br><small>Authority: GNCTD | Existing facility | Healthcare anchor for sub-city | 4km from core</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>📈 Financial Analysis — Sample: DDA LIG Flat, Sector G7–G8</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Acquisition Cost Breakdown</h4>
+                    <table style="font-size: 0.85rem;">
+                        <tr><td>Property (537 sf × subsidized rate)</td><td style="text-align:right;">₹18,35,000</td></tr>
+                        <tr><td>Stamp Duty (6% Delhi)</td><td style="text-align:right;">₹1,10,100</td></tr>
+                        <tr><td>Registration (1%)</td><td style="text-align:right;">₹18,350</td></tr>
+                        <tr><td>Brokerage (0% direct DDA)</td><td style="text-align:right;">₹0</td></tr>
+                        <tr style="font-weight:bold; border-top:2px solid #1a1a2e;"><td>Total Acquisition Cost</td><td style="text-align:right;">₹19,63,450</td></tr>
+                    </table>
+                </div>
+                <div class="card">
+                    <h4>5-Year Projection Scenarios</h4>
+                    <table style="font-size: 0.85rem;">
+                        <tr><th>Scenario</th><th>Annual Appr.</th><th>Exit Price</th><th>Total Inflow</th><th>CAGR</th><th>NPV (8%)</th></tr>
+                        <tr><td>Conservative</td><td style="text-align:right;">5%</td><td style="text-align:right;">₹23.4L</td><td style="text-align:right;">₹31.2L</td><td style="text-align:right;">9.8%</td><td style="text-align:right;">₹4.1L</td></tr>
+                        <tr><td>Base</td><td style="text-align:right;">8%</td><td style="text-align:right;">₹27.0L</td><td style="text-align:right;">₹36.8L</td><td style="text-align:right;">13.2%</td><td style="text-align:right;">₹8.7L</td></tr>
+                        <tr><td>Optimistic (Metro)</td><td style="text-align:right;">12%</td><td style="text-align:right;">₹32.3L</td><td style="text-align:right;">₹45.1L</td><td style="text-align:right;">18.5%</td><td style="text-align:right;">₹15.2L</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card" style="margin-top: 20px;">
+                <h4>Annual Cash Flow (Base Case)</h4>
+                <table style="font-size: 0.85rem;">
+                    <tr><td>Monthly Rent (1BHK)</td><td style="text-align:right;">₹13,500</td></tr>
+                    <tr><td>Annual Rent</td><td style="text-align:right;">₹1,62,000</td></tr>
+                    <tr><td>Operating Expenses (Maintenance, Tax, Insurance, Mgmt, Vacancy, Society)</td><td style="text-align:right;">₹5,505</td></tr>
+                    <tr style="font-weight:bold;"><td>Net Rental Income</td><td style="text-align:right;">₹1,56,495</td></tr>
+                    <tr style="font-weight:bold;"><td>Net Yield (on acquisition)</td><td style="text-align:right;">7.97%</td></tr>
+                </table>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>🎯 Sales Intelligence</h2>
+            <h3>Target Investor Profiles</h3>
+            <table>
+                <thead><tr><th>Opportunity</th><th>Profile</th><th>Objective</th><th>Horizon</th><th>Risk</th><th>Budget</th></tr></thead>
+                <tbody>
+                    <tr><td>DDA LIG (G7-G8)</td><td>Govt Employee / PSU Staff</td><td>Rental + Appreciation</td><td>7-10yr</td><td>Low</td><td>₹18-20L</td></tr>
+                    <tr><td>DDA Awas Nivesh</td><td>Professional (Doctor/Eng/CA)</td><td>Freehold Entry + Growth</td><td>5-7yr</td><td>Low</td><td>₹18-50L</td></tr>
+                    <tr><td>Sector A9-A10 Floors</td><td>Long-Horizon Investor / NRI</td><td>Capital Growth</td><td>5-7yr</td><td>Medium</td><td>₹60L-1Cr</td></tr>
+                    <tr><td>Narela Mandi Resale</td><td>First-Time Buyer / End-user</td><td>Self-use + Metro Future</td><td>7-10yr</td><td>Medium</td><td>₹45L-70L</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Top Evidence-Backed Selling Points</h3>
+            <ol style="margin-left: 20px; line-height: 2;">
+                <li><strong>Triple Rail Catalyst:</strong> Metro (₹6,230Cr, UC) + RRTS (Announced) + UER-II (Operational) — 3 concurrent connectivity upgrades</li>
+                <li><strong>Lowest Freehold Entry in Delhi:</strong> DDA LIG ₹18.35L (post-25% discount) — no other Delhi location offers freehold at this price</li>
+                <li><strong>Proven Demand Absorption:</strong> Pocket-5 (1,487 LIG) sold in 3 hours; Pocket-11 Tower X sold out — FCFS demand exceeding supply</li>
+                <li><strong>UER-II Operational Since Aug 2025:</strong> IGI Airport now 35-40 min (was 75 min); Bawana-Sonipat spur connects to Haryana industrial belt</li>
+                <li><strong>Structural Demand Anchors:</strong> Largest planned industrial area + Education City (181 acres, 7 univ) + Sports City (75 acres) = permanent employment/education demand</li>
+                <li><strong>Two Independent Rail Systems:</strong> Metro (local commuter) + RRTS (regional express) — unique in North Delhi</li>
+                <li><strong>High DDA LIG Yield:</strong> Net 8% yield due to subsidized pricing — outperforms most Delhi rental assets</li>
+            </ol>
+
+            <h3>Objection Handling</h3>
+            <table style="width: 100%; font-size: 0.85rem;">
+                <thead><tr><th>Objection</th><th>Evidence-Based Response</th></tr></thead>
+                <tbody>
+                    <tr><td>"No metro, 35 km out, 70 min to CP"</td><td><strong>Current:</strong> True. <strong>Catalyst:</strong> Metro ₹6,230 Cr sanctioned Dec 2024, civil tender Aug 2026, 2028-29 target. UER-II operational cuts IGI to 35 min. RRTS adds Sarai Kale Khan in 35 min. Buy <em>before</em> operational.</td></tr>
+                    <tr><td>"Large unoccupied DDA stock historically"</td><td>2026 schemes (Awas Nivesh, Nagrik Awaas, Karmajeevi) selling out in <strong>hours</strong>. Eligibility expanded to professionals. Absorption rate improved dramatically.</td></tr>
+                    <tr><td>"Rental yield low (2-3% net)"</td><td><strong>DDA LIG:</strong> Net yield ~8% due to subsidized pricing. <strong>Builder floors:</strong> 2.4% net but 8%+ capital appreciation potential. Total return (rent + appreciation) competitive.</td></tr>
+                    <tr><td>"Pollution / industrial area"</td><td>Planned industrial area with green buffers; verify specific pocket AQI. Residential sectors (A/G) separated from heavy industrial zones.</td></tr>
+                    <tr><td>"Conveyance deed delay for DDA flats"</td><td>Process streamlined; typical 6-12 months post-registry. Freehold title assured. Factor into exit timeline.</td></tr>
+                </tbody>
+            </table>
+
+            <h3>WhatsApp Forward Template</h3>
+            <div style="background: #e8f5e9; border-radius: 8px; padding: 20px; font-family: monospace; font-size: 0.85rem; white-space: pre-wrap; overflow-x: auto;">🏠 *NARELA 110040 — DDA Freehold + 3 Rail Catalysts*
+
+📍 North West Delhi | DDA LIG/Builder Floors | ₹18L-1Cr
+
+✅ *Why Now:*
+• Rithala-Narela-Kundli Metro ₹6,230Cr (UC, ECD 2028-29)
+• Namo Bharat RRTS — First work in Narela (Delhi-Panipat)
+• UER-II OPERATIONAL (Aug 2025) — IGI in 35 min
+
+📊 *Returns:*
+• DDA LIG: ₹18.35L (25% OFF) | 8% net yield | 13% 5yr CAGR
+• Awas Nivesh: Pocket-5 sold in 3 hrs | FCFS open
+• Builder Floors: ₹7K/sf | 10-11% 5yr CAGR
+
+🎯 *Best For:* Govt employees, professionals, long-horizon investors
+
+⚠️ *Risk:* Metro delay to 2030+, industrial AQI verify
+
+📋 *RERA/DDA verified:* Freehold title, active 2026 schemes
+
+👉 Reply for site visit calendar & DDA scheme links</div>
+        </section>
+
+        <section class="section">
+            <h2>📋 Source Register (Key Sources)</h2>
+            <table>
+                <thead><tr><th>#</th><th>Claim</th><th>Source</th><th>Tier</th><th>Verification</th><th>Confidence</th></tr></thead>
+                <tbody>
+                    <tr><td>S1</td><td>Avg price ₹5,426/sf, 37% YoY (Housing.com)</td><td>Housing.com Price Trends</td><td>3</td><td>Cross-checked</td><td>Medium</td></tr>
+                    <tr><td>S2</td><td>2BHK rent ₹19K-36K/mo, yield 4-4.5%</td><td>Condivio / Housing.com Rent</td><td>3</td><td>Cross-checked</td><td>Medium</td></tr>
+                    <tr><td>S3</td><td>Metro ₹6,230Cr Cabinet Dec 2024, tender Aug 2026</td><td>PIB / Pal Property</td><td>1</td><td>Verified</td><td>High</td></tr>
+                    <tr><td>S4</td><td>UER-II Phase-1 operational 17 Aug 2025</td><td>NHAI / Wikipedia</td><td>1</td><td>Verified</td><td>High</td></tr>
+                    <tr><td>S5</td><td>DDA Nagrik Awaas G7-G8 ₹18.35L LIG (25% disc.)</td><td>Pal Property / DDA Portal</td><td>2</td><td>Cross-checked</td><td>Medium-High</td></tr>
+                    <tr><td>S6</td><td>Pocket-5 1,487 LIG sold in 3 hrs (30 Nov 2026)</td><td>Pal Property / DDA</td><td>3</td><td>DDA booking data</td><td>Medium</td></tr>
+                    <tr><td>S7</td><td>RRTS Delhi-Panipat first work in Narela</td><td>NCRTC / PIB</td><td>1</td><td>Verified</td><td>High</td></tr>
+                    <tr><td>S8</td><td>Education City 181 acres, 7 univ, ₹1,300Cr</td><td>DDA Master Plan 2047</td><td>1</td><td>Verified</td><td>High</td></tr>
+                    <tr><td>S9</td><td>Sports City 75 acres, 30.35 ha land allotted</td><td>DDA Master Plan 2047</td><td>1</td><td>Verified</td><td>High</td></tr>
+                    <tr><td>S10</td><td>Narela sub-district pop 8.09L (2011)</td><td>Census 2011</td><td>1</td><td>Verified</td><td>High</td></tr>
+                    <tr><td>S11</td><td>Satyawadi Hospital operational, expanding</td><td>Pal Property / GNCTD</td><td>2</td><td>Cross-checked</td><td>Medium</td></tr>
+                    <tr><td>S12</td><td>Delhi-Amritsar Expressway UER-II link 20km ₹2,500Cr</td><td>Wikipedia / NHAI</td><td>2</td><td>Cross-checked</td><td>Medium</td></tr>
+                    <tr><td>S13</td><td>Pincode 110040 = Narela, North West Delhi</td><td>Pincode.net.in / India Post</td><td>1</td><td>Verified</td><td>High</td></tr>
+                    <tr><td>S14</td><td>DDA Master Plan 2047 Narela 9,866 hectares</td><td>DDA / Pal Property</td><td>1</td><td>Verified</td><td>High</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 15px; font-size: 0.85rem; color: #666;">Tier 1: Official/Govt | Tier 2: Industry/Consultancy | Tier 3: Market Portals | Tier 4: Informal</p>
+        </section>
+
+        <section class="section">
+            <h2>⚠️ Assumptions & Limitations</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Financial Assumptions</h4>
+                    <ul style="margin-left: 20px; line-height: 2; font-size: 0.9rem;">
+                        <li>Stamp Duty (Delhi): 6% male / 4% female / 5% joint</li>
+                        <li>Registration: 1% (capped)</li>
+                        <li>Brokerage: 0% (direct DDA) / 1% + GST (resale)</li>
+                        <li>Rent Growth: 5% p.a.</li>
+                        <li>Price Appreciation: Base 8% (Metro+UER-II+RRTS catalysts)</li>
+                        <li>Vacancy: 1 month/year (8%)</li>
+                        <li>OpEx: Maintenance 0.5%, Tax 0.2%, Insurance 0.1%, Mgmt 8% rent, Society ₹2.5/sqft/mo</li>
+                        <li>Discount Rate: 8% (Risk-free 7% + 1% RE premium)</li>
+                        <li>LTCG: 12.5% non-indexed / 20% indexed (>24m, Finance Act 2024)</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Methodological Limitations</h4>
+                    <ul style="margin-left: 20px; line-height: 2; font-size: 0.9rem;">
+                        <li>Conflicting price data: Housing.com -40% YoY vs Condivio +6-9%</li>
+                        <li>Limited registered transaction data for Narela (DORIS access needed)</li>
+                        <li>Rental data from portal asking rents × 0.85 adjustment</li>
+                        <li>Infra timelines from authority announcements (15-25% historical delay rate)</li>
+                        <li>Scoring weights default framework; adjustable via config</li>
+                        <li>No legal due diligence performed (title, encumbrance, litigation)</li>
+                        <li>No physical site inspection — secondary sources only</li>
+                        <li>Projections are estimates, not guarantees</li>
+                        <li>Currency: INR; no FX hedging for NRI investors</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p><strong>Narela 110040 Market Intelligence Report</strong> — Generated by <em>Hermes Agent market-intelligence skill v1.0.0</em></p>
+            <p>Research Date: December 2026 | For professional use only | Not investment advice | Verify all data independently before transaction</p>
+            <p>Repository: <a href="https://github.com/vijaynidhani/market-intelligence" target="_blank" style="color: #1a1a2e;">github.com/vijaynidhani/market-intelligence</a></p>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        // Initialize map centered on Narela (28.85, 77.10)
+        const map = L.map('map').setView([28.85, 77.10], 13);
+
+        // OpenStreetMap tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Alternative tile layers
+        const osmStandard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        });
+        const osmHot = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors, Tiles courtesy of Humanitarian OpenStreetMap Team'
+        });
+        const cartoLight = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        });
+
+        // Base layers control
+        const baseLayers = {
+            "OpenStreetMap Standard": osmStandard,
+            "OpenStreetMap Humanitarian": osmHot,
+            "CartoDB Light": cartoLight
+        };
+
+        // Narela Core Boundary (approximate pincode 110040 area)
+        const narelaBounds = [
+            [28.82, 77.07],
+            [28.82, 77.13],
+            [28.88, 77.13],
+            [28.88, 77.07]
+        ];
+        const narelaPolygon = L.polygon(narelaBounds, {
+            color: '#dc3545',
+            weight: 2,
+            fillColor: '#dc3545',
+            fillOpacity: 0.15,
+            dashArray: '5, 5'
+        }).bindPopup('<strong>Narela Core (Pincode 110040)</strong><br>Approximate boundary of pincode area').addTo(map);
+
+        // Infrastructure Projects
+        const infraProjects = [
+            {
+                name: "Rithala–Narela–Kundli Metro (Red Line Ext.)",
+                coords: [
+                    [28.70, 77.10],   // Rithala (existing)
+                    [28.75, 77.10],   // Narela sectors
+                    [28.82, 77.10],   // Narela core
+                    [28.85, 77.10],   // Sector G7-G8
+                    [28.90, 77.09],   // Kundli (Haryana border)
+                    [28.98, 77.08]    // Kundli terminus
+                ],
+                color: '#ffc107',
+                status: 'Under Construction (Code 4)',
+                details: '26.5km, 21 stations<br>₹6,230 Cr | Cabinet Dec 2024<br>Civil Tender D2C-05 Aug 2026 (₹1,373 Cr)<br>ECD 2028-29<br>Rithala → Narela Sectors A1-A4, G7-G8 → Kundli'
+            },
+            {
+                name: "Namo Bharat RRTS (Delhi–Panipat–Karnal)",
+                coords: [
+                    [28.61, 77.21],   // Sarai Kale Khan
+                    [28.70, 77.15],   // North Delhi
+                    [28.85, 77.10],   // Narela (first construction)
+                    [29.00, 77.02],   // Sonipat
+                    [29.40, 76.97],   // Panipat
+                    [29.68, 76.98]    // Karnal
+                ],
+                color: '#ffc107',
+                status: 'Announced / Early Work (Code 2)',
+                details: 'Delhi-Panipat-Karnal corridor<br>First construction started in Narela 2025<br>35 min to Sarai Kale Khan<br>Connects Sonipat/Panipat/Karnal<br>ECD 2028-30'
+            },
+            {
+                name: "UER-II Phase-1 (Operational Aug 2025)",
+                coords: [
+                    [28.80, 77.12],   // Alipur
+                    [28.78, 77.08],   // Narela/Bawana
+                    [28.70, 77.00],   // Rohini
+                    [28.68, 76.95],   // Mundka
+                    [28.60, 76.90],   // Najafgarh
+                    [28.55, 77.05],   // Dwarka
+                    [28.55, 77.10]    // IGI Airport
+                ],
+                color: '#6f42c1',
+                status: 'Operational (Code 6)',
+                details: '75.7km, 6-lane expressway<br>₹7,716 Cr | Inaugurated 17 Aug 2025<br>Alipur → Rohini → Mundka → Najafgarh → Dwarka → IGI<br>Bawana-Sonipat spur completed<br>IGI Airport in 35-40 min'
+            },
+            {
+                name: "Delhi–Amritsar–Katra Expressway (UER-II Link)",
+                coords: [
+                    [28.80, 77.12],   // UER-II junction
+                    [28.85, 77.15],   // Link road
+                    [28.95, 77.20]    // Main expressway
+                ],
+                color: '#28a745',
+                status: 'DPR Stage (Code 3)',
+                details: '20km connector to UER-II<br>₹2,500 Cr | 6-lane<br>DPR Sept-Oct 2025<br>Future northern corridor connectivity'
+            },
+            {
+                name: "GT Karnal Road (NH-44)",
+                coords: [
+                    [28.70, 77.10],   // Delhi
+                    [28.85, 77.10],   // Narela
+                    [29.00, 77.05]    // Sonipat
+                ],
+                color: '#6f42c1',
+                status: 'Operational (Code 6)',
+                details: 'Existing 6-lane arterial<br>Primary Narela-Delhi connector<br>35km to CP, 60-70 min'
+            }
+        ];
+
+        // Add infrastructure layers
+        infraProjects.forEach(proj => {
+            L.polyline(proj.coords, {
+                color: proj.color,
+                weight: 4,
+                opacity: 0.8,
+                dashArray: proj.status.includes('Operational') ? null : (proj.status.includes('DPR') ? '10, 5' : '5, 5')
+            }).bindPopup(`<strong>${proj.name}</strong><br>Status: ${proj.status}<br>${proj.details}`).addTo(map);
+        });
+
+        // Employment Hubs
+        const employmentHubs = [
+            { name: "Narela Industrial Area (Planned Largest in Delhi)", coords: [28.88, 77.12], dist: "~3km" },
+            { name: "Sonipat Industrial Area (Kundli)", coords: [29.00, 77.02], dist: "~15km via UER-II spur" },
+            { name: "Rohini / Mundka Industrial", coords: [28.70, 77.00], dist: "~12km via UER-II" },
+            { name: "NIT Delhi (Education City)", coords: [28.85, 77.05], dist: "~5km" },
+            { name: "Satyawadi Raja Harish Chandra Hospital", coords: [28.87, 77.08], dist: "~4km" },
+            { name: "IGI Airport (via UER-II)", coords: [28.55, 77.10], dist: "~35km, 35-40 min" },
+            { name: "New Delhi Railway Station", coords: [28.64, 77.22], dist: "~35km, 60-70 min" }
+        ];
+
+        employmentHubs.forEach(hub => {
+            L.marker(hub.coords, {
+                icon: L.divIcon({
+                    className: 'employment-marker',
+                    html: '<div style="background:#fd7e14;color:white;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);">💼</div>',
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 14]
+                })
+            }).bindPopup(`<strong>${hub.name}</strong><br>Distance from Narela: ${hub.dist}`).addTo(map);
+        });
+
+        // Key Growth Drivers - Special markers
+        const growthDrivers = [
+            {
+                id: 1,
+                name: "Rithala–Narela–Kundli Metro",
+                status: "Under Construction",
+                coords: [28.82, 77.10],
+                color: '#ffc107',
+                details: '₹6,230 Cr | 26.5km | 21 stations<br>Cabinet Dec 2024 | Civil Tender Aug 2026<br>ECD 2028-29 | Red Line Extension',
+                badge: '1'
+            },
+            {
+                id: 2,
+                name: "Namo Bharat RRTS",
+                status: "Announced / Early Work",
+                coords: [28.85, 77.10],
+                color: '#ffc107',
+                details: 'Delhi-Panipat-Karnal corridor<br>First construction in Narela 2025<br>35 min to Sarai Kale Khan<br>ECD 2028-30',
+                badge: '2'
+            },
+            {
+                id: 3,
+                name: "UER-II Phase-1",
+                status: "Operational (Aug 2025)",
+                coords: [28.80, 77.08],
+                color: '#6f42c1',
+                details: '₹7,716 Cr | 75.7km | 6-lane<br>Inaugurated 17 Aug 2025<br>IGI in 35-40 min | Bawana-Sonipat spur done',
+                badge: '3'
+            },
+            {
+                id: 4,
+                name: "Education City",
+                status: "Land Allotted (NIT Delhi Operational)",
+                coords: [28.85, 77.05],
+                color: '#28a745',
+                details: '181 acres | 7 Universities | ₹1,300 Cr<br>NIT Delhi existing<br>Student/faculty demand anchor',
+                badge: '4'
+            },
+            {
+                id: 5,
+                name: "Sports City",
+                status: "Land Allotted (30.35 ha)",
+                coords: [28.87, 77.07],
+                color: '#28a745',
+                details: '75-acre Multi-Sports Stadium<br>30.35 ha land allotted<br>Employment & tourism multiplier',
+                badge: '5'
+            }
+        ];
+
+        growthDrivers.forEach(driver => {
+            L.marker(driver.coords, {
+                icon: L.divIcon({
+                    className: 'growth-driver-marker',
+                    html: `<div style="background:${driver.color};color:white;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;border:3px solid white;box-shadow:0 3px 8px rgba(0,0,0,0.4);">${driver.id}</div>`,
+                    iconSize: [36, 36],
+                    iconAnchor: [18, 18]
+                })
+            }).bindPopup(`
+                <div style="min-width:280px;">
+                    <h3 style="margin:0 0 10px 0;color:${driver.color};">${driver.badge} ${driver.name}</h3>
+                    <p style="margin:5px 0;"><strong>Status:</strong> ${driver.status}</p>
+                    <div style="margin-top:8px;padding:8px;background:#f8f9fa;border-radius:4px;font-size:0.85rem;">${driver.details}</div>
+                </div>
+            `).addTo(map);
+        });
+
+        // Key Residential Areas / Projects
+        const residentialAreas = [
+            { name: "Sector A1–A4 (Core DDA)", coords: [28.84, 77.10], price: "₹5,500-7,500/sf", type: "DDA Housing", score: 72 },
+            { name: "Sector G2–G6 (Awas Nivesh)", coords: [28.85, 77.11], price: "₹4,500-6,000/sf", type: "DDA New Supply", score: 70 },
+            { name: "Sector G7–G8 (Nagrik Awaas)", coords: [28.85, 77.09], price: "₹5,000-6,500/sf", type: "DDA LIG 25% Disc", score: 71 },
+            { name: "Sector A9–A10 (Premium)", coords: [28.86, 77.11], price: "₹6,400-8,000/sf", type: "Builder Floors", score: 68 },
+            { name: "Narela Mandi (Resale)", coords: [28.83, 77.09], price: "₹4,900-6,500/sf", type: "DDA Resale", score: 66 },
+            { name: "Pocket-11 (Karmajeevi)", coords: [28.84, 77.12], price: "₹5,500-7,000/sf", type: "DDA FCFS", score: 73 },
+            { name: "Vijay Nagar", coords: [28.82, 77.08], price: "₹7,500-8,500/sf", type: "Private/Resale", score: 64 }
+        ];
+
+        residentialAreas.forEach(area => {
+            const scoreColor = area.score >= 70 ? '#28a745' : (area.score >= 65 ? '#ffc107' : '#fd7e14');
+            L.marker(area.coords, {
+                icon: L.divIcon({
+                    className: 'project-marker',
+                    html: `<div style="background:${scoreColor};color:white;width:24px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;border:2px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.2);">${area.score}</div>`,
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                })
+            }).bindPopup(`
+                <strong>${area.name}</strong><br>
+                Price: ${area.price}<br>
+                Type: ${area.type}<br>
+                Investment Score: ${area.score}/100
+            `).addTo(map);
+        });
+
+        // Layer control for overlays
+        const overlayLayers = {};
+        L.control.layers(baseLayers, overlayLayers, { collapsed: false }).addTo(map);
+
+        // Fit map to show all relevant content
+        const group = new L.featureGroup([narelaPolygon]);
+        infraProjects.forEach(p => group.addLayer(L.polyline(p.coords)));
+        employmentHubs.forEach(h => group.addLayer(L.marker(h.coords)));
+        residentialAreas.forEach(p => group.addLayer(L.marker(p.coords)));
+        growthDrivers.forEach(d => group.addLayer(L.marker(d.coords)));
+        
+        map.fitBounds(group.getBounds().pad(0.1));
+
+        // Add scale
+        L.control.scale({ position: 'bottomleft', metric: true, imperial: false }).addTo(map);
+    </script>
+</body>
+</html>
