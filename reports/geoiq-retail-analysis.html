@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; max-width: 900px; margin: 40px auto; padding: 0 20px; color: #1a1a2e; }
+h1 { color: #1a1a2e; border-bottom: 2px solid #1a1a2e; padding-bottom: 10px; }
+h2 { color: #16213e; margin-top: 30px; border-bottom: 1px solid #e8e8e8; padding-bottom: 5px; }
+h3 { color: #16213e; }
+table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 0.9em; }
+th, td { border: 1px solid #e8e8e8; padding: 10px; text-align: left; }
+th { background: #f8f9fa; font-weight: 600; }
+tr:nth-child(even) { background: #fafafa; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; }
+pre { background: #1a1a2e; color: #e8e8e8; padding: 15px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 4px solid #1a1a2e; padding-left: 20px; color: #555; margin: 20px 0; }
+hr { border: none; border-top: 1px solid #e8e8e8; margin: 30px 0; }
+@media print { body { margin: 0; padding: 20px; } h1, h2, h3 { page-break-after: avoid; } table { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<h1 id="geoiq-retail-solutions-market-intelligence-analysis">GeoIQ Retail Solutions — Market Intelligence Analysis</h1>
+<p><strong>Report Date:</strong> December 2026<br />
+<strong>Analyst:</strong> Hermes Agent (market-intelligence skill)<br />
+<strong>Source:</strong> https://geoiq.ai/solutions/retail, https://geoiq.ai/products/retailiq, case studies, public interviews</p>
+<hr />
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>GeoIQ positions itself as <strong>India's leading location intelligence platform for retail/QSR expansion</strong>, offering an end-to-end SaaS platform (RetailIQ) that scores candidate sites against 3,000+ location variables, forecasts store revenue, maps competition, and designs franchise territories. </p>
+<p><strong>Key Metrics Claimed:</strong>
+- 60,000+ candidate sites scored across 18 cities
+- 70% faster site evaluation (6 weeks → 4 days)
+- 22% above-benchmark first-year revenue
+- 50% reduction in poor-performing stores
+- 700+ cities covered, 600+ data sources, 3,000+ attributes</p>
+<p><strong>Client Validation:</strong> Lenskart, Bata, Starbucks, Subway, Cult.fit, BigBasket, VLCC, Manyavar, Jockey, and 20+ other chains.</p>
+<hr />
+<h2 id="2-product-architecture">2. Product Architecture</h2>
+<h3 id="21-four-product-stack">2.1 Four-Product Stack</h3>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Role</th>
+<th>Key Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RetailIQ</strong></td>
+<td>Self-service web platform</td>
+<td>Site scoring, revenue prediction, competitor mapping, pipeline management</td>
+</tr>
+<tr>
+<td><strong>MarketConnect</strong></td>
+<td>Mobile app for field teams</td>
+<td>On-site evaluation, photo capture, real-time scoring</td>
+</tr>
+<tr>
+<td><strong>Visualization Platform</strong></td>
+<td>GIS dashboard</td>
+<td>Map-based catchment analysis, heatmaps, territory design</td>
+</tr>
+<tr>
+<td><strong>Data Catalog</strong></td>
+<td>API/bulk data access</td>
+<td>3,000+ attributes queryable at any admin boundary</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-data-foundation-650-sources-3000-attributes">2.2 Data Foundation (650+ Sources → 3,000+ Attributes)</h3>
+<table>
+<thead>
+<tr>
+<th>Data Category</th>
+<th>Sources</th>
+<th>Key Variables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Demographics</strong></td>
+<td>Census 2011, NFHS-5, NSSO, WorldPop</td>
+<td>Population, age, gender, education, employment, income tiers</td>
+</tr>
+<tr>
+<td><strong>Socio-economic</strong></td>
+<td>SECC, PMJDY, Ujjwala, PM-KISAN</td>
+<td>Asset ownership, amenity access, wealth layers</td>
+</tr>
+<tr>
+<td><strong>Commercial — Retail</strong></td>
+<td>Brand store locators, Google Maps, delivery apps</td>
+<td>Grocery, apparel, luxury, electronics density</td>
+</tr>
+<tr>
+<td><strong>Commercial — Services</strong></td>
+<td>JustDial, IndiaMART, Yellow Pages</td>
+<td>Personal care, home services, professional, B2B</td>
+</tr>
+<tr>
+<td><strong>Finance</strong></td>
+<td>RBI, CIBIL, GSTN, MFIN</td>
+<td>ATM/bank density, credit penetration, MFIs</td>
+</tr>
+<tr>
+<td><strong>Healthcare</strong></td>
+<td>NHM, Ayushman Bharat, CDSCO</td>
+<td>Hospitals, clinics, pharmacies, gyms</td>
+</tr>
+<tr>
+<td><strong>Transportation</strong></td>
+<td>NHAI, Metro corps, IRCTC, state RTCs</td>
+<td>Bus, metro, rail, airport, last-mile connectivity</td>
+</tr>
+<tr>
+<td><strong>Infrastructure</strong></td>
+<td>PMGSY, Saubhagya, Jal Jeevan, Bhunaksha</td>
+<td>Roads, power, water, land use, residential coverage</td>
+</tr>
+<tr>
+<td><strong>Civic</strong></td>
+<td>Govt directories</td>
+<td>Courts, police, embassies, govt offices</td>
+</tr>
+<tr>
+<td><strong>Leisure &amp; Hospitality</strong></td>
+<td>Hotel aggregators, food delivery</td>
+<td>Hotels, restaurants, entertainment, tourism</td>
+</tr>
+<tr>
+<td><strong>Geographical</strong></td>
+<td>Survey of India, Census boundaries</td>
+<td>Admin boundaries, coordinates, zones, catchments</td>
+</tr>
+<tr>
+<td><strong>Crime Statistics</strong></td>
+<td>NCRB, state police</td>
+<td>Crime rates, incident density, risk zones</td>
+</tr>
+<tr>
+<td><strong>GeoIQ Indices</strong></td>
+<td>Proprietary ML composites</td>
+<td>Retail Score, Affluence Index, Catchment Quality, Demand Signal</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-six-core-capabilities">3. Six Core Capabilities</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Capability</th>
+<th>Description</th>
+<th>Retail Decision Context</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Site Scoring</strong></td>
+<td>ML ensemble score (1-5★) against footfall, demographics, competition, format fit</td>
+<td>Go/No-Go in 30 seconds</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Catchment Income Profiling</strong></td>
+<td>Matches brand price point to actual income tier using Census/NFHS/PhonePe proxies</td>
+<td>Avoid brand-catchment mismatch</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Network Gap Analysis</strong></td>
+<td>Identifies underserved pockets using existing store locations + demand surface</td>
+<td>Whitespace discovery before competitors</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Consumer Affinity Mapping</strong></td>
+<td>Maps purchase intent by category using footfall, brand presence, search signals</td>
+<td>Target high-propensity neighborhoods</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Competition Mapping</strong></td>
+<td>Visualizes competitor/complementary density; estimates sales impact</td>
+<td>Competitive intensity assessment</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Franchise Zone Design</strong></td>
+<td>Demand-weighted territory boundaries with cannibalization protection</td>
+<td>Franchisor territory planning</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-lenskart-case-study-evidence-validation">4. Lenskart Case Study — Evidence Validation</h2>
+<h3 id="41-problem-statement">4.1 Problem Statement</h3>
+<p>Lenskart needed hyperlocal intelligence for 600+ site evaluations across 18 cities with requirements:
+1. Revenue prediction
+2. Rental cost indicators
+3. Profit prediction
+4. Cannibalization analysis
+5. Footfall prediction</p>
+<h3 id="42-model-architecture-per-geoiq-blog">4.2 Model Architecture (Per GeoIQ Blog)</h3>
+<pre><code>Input: 600+ existing Lenskart stores (monthly revenue, size, format, staff, ophthalmologists)
+         ↓
+Custom catchments: 200m–5km radii around each store
+         ↓
+2,000+ GeoIQ attributes mapped to each catchment
+         ↓
+Regression model → predicts monthly revenue per prospective site
+         ↓
+Outputs: Revenue forecast, footfall prediction, cannibalization risk, rent affordability
+</code></pre>
+<h3 id="43-training-validation">4.3 Training &amp; Validation</h3>
+<ul>
+<li><strong>De-seasonalized</strong> sales figures</li>
+<li><strong>Handled franchise vs. company-owned</strong> data quality differences</li>
+<li><strong>COVID impact adjustment</strong> for immature stores</li>
+<li><strong>Geographic split</strong> (not just Tier 1) to avoid urban bias</li>
+<li><strong>Validation:</strong> Actual revenue (Jan-Mar) vs. predicted for new stores — charts show close tracking</li>
+</ul>
+<h3 id="44-claimed-results">4.4 Claimed Results</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Claimed Improvement</th>
+<th>Evidence Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Evaluation cycle</td>
+<td>6 weeks → &lt;4 days</td>
+<td>Process change</td>
+</tr>
+<tr>
+<td>Sites evaluated</td>
+<td>Manual → 600+ batch</td>
+<td>Platform capability</td>
+</tr>
+<tr>
+<td>First-year revenue</td>
+<td>Baseline → <strong>+22% above benchmark</strong></td>
+<td>Model validation charts</td>
+</tr>
+<tr>
+<td>Poor performers</td>
+<td>Baseline → <strong>50% reduction</strong></td>
+<td>Cannibalization modeling</td>
+</tr>
+<tr>
+<td>ROIC</td>
+<td>Baseline → <strong>50% better</strong></td>
+<td>CEO testimonial</td>
+</tr>
+</tbody>
+</table>
+<h3 id="45-evidence-quality-assessment">4.5 Evidence Quality Assessment</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Verification Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>600+ sites, 18 cities</td>
+<td><strong>Plausible</strong></td>
+<td>Consistent with Lenskart's known expansion pace</td>
+</tr>
+<tr>
+<td>70% faster evaluation</td>
+<td><strong>Process metric</strong></td>
+<td>Hard to independently verify; credible for automated vs. manual</td>
+</tr>
+<tr>
+<td>22% above benchmark</td>
+<td><strong>Self-reported</strong></td>
+<td>No third-party audit; "benchmark" definition unclear</td>
+</tr>
+<tr>
+<td>50% fewer poor performers</td>
+<td><strong>Model output</strong></td>
+<td>Counterfactual — cannot prove without control group</td>
+</tr>
+<tr>
+<td>50% better ROIC</td>
+<td><strong>CEO quote</strong></td>
+<td>Marketing testimonial; not audited financial metric</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Overall:</strong> Strong directional evidence; typical for vendor case studies. No independent third-party validation found.</p>
+<hr />
+<h2 id="5-retailiq-site-report-6-layer-intelligence">5. RetailIQ Site Report — 6-Layer Intelligence</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Content</th>
+<th>Decision Utility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>⭐ Site Overview</strong></td>
+<td>Instant score (1-5★), AI highlights (high footfall, low growth, high cannibalization, etc.)</td>
+<td>Go/No-Go in 30 seconds</td>
+</tr>
+<tr>
+<td><strong>🗺️ Catchment</strong></td>
+<td>True trade area from mobility data; resident/worker profile; spend capacity</td>
+<td>Validate target audience match</td>
+</tr>
+<tr>
+<td><strong>📊 Retail Indicators</strong></td>
+<td>Category density, brand presence, rental benchmarks, vacancy rates</td>
+<td>Market maturity assessment</td>
+</tr>
+<tr>
+<td><strong>📈 Footfall Trends</strong></td>
+<td>Hourly/daily/weekly patterns (branded + unbranded)</td>
+<td>Operations planning, staffing</td>
+</tr>
+<tr>
+<td><strong>🏪 Competitors</strong></td>
+<td>Every competing/complementary brand; density heatmap; distance matrix</td>
+<td>Competitive intensity score</td>
+</tr>
+<tr>
+<td><strong>🛡️ Risk</strong></td>
+<td>Cannibalization from own stores, regulatory gaps, infrastructure deficits</td>
+<td>Risk-adjusted decision</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-workflow-search-report-compare-pipeline">6. Workflow: Search → Report → Compare → Pipeline</h2>
+<pre><code>01. Search any location (city/pincode/coords)
+    → 3,000+ signals fetched in real-time
+
+02. Generate site report
+    → 6-layer breakdown in one shareable view
+
+03. Compare shortlisted sites side-by-side
+    → Rank by metrics that matter to YOUR brand
+
+04. Build expansion pipeline
+    → Approve, annotate, share with stakeholders in-platform
+</code></pre>
+<hr />
+<h2 id="7-client-segments-fit">7. Client Segments &amp; Fit</h2>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Example Brands</th>
+<th>Why GeoIQ Fits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Eyewear</strong></td>
+<td>Lenskart, GIVA</td>
+<td>High-ticket, service-dependent; catchment income critical</td>
+</tr>
+<tr>
+<td><strong>Fashion/Apparel</strong></td>
+<td>Manyavar, Jockey, Enamor, Bata</td>
+<td>Format-specific (EOBO/LFO); whitespace in Tier 2/3</td>
+</tr>
+<tr>
+<td><strong>QSR/F&amp;B</strong></td>
+<td>Starbucks, Subway, Theobroma, Barbeque Nation</td>
+<td>Footfall-driven; daypart analysis; delivery radius</td>
+</tr>
+<tr>
+<td><strong>Home/Appliances</strong></td>
+<td>Wakefit, Sleep Company, Stovekraft, Philips</td>
+<td>Consideration purchase; competitive clustering</td>
+</tr>
+<tr>
+<td><strong>Beauty/Wellness</strong></td>
+<td>VLCC, Kaya Clinic, Cult.fit</td>
+<td>Recurring revenue; member catchment overlap</td>
+</tr>
+<tr>
+<td><strong>Pet Care</strong></td>
+<td>Supertails, Heads Up For Tails</td>
+<td>Niche category; affinity mapping critical</td>
+</tr>
+<tr>
+<td><strong>Quick Commerce</strong></td>
+<td>Swiggy, BigBasket, Licious</td>
+<td>Hyperlocal density; dark store placement</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-competitive-landscape">8. Competitive Landscape</h2>
+<table>
+<thead>
+<tr>
+<th>Competitor</th>
+<th>Focus</th>
+<th>vs. GeoIQ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Locale.ai</strong></td>
+<td>India retail expansion</td>
+<td>Strong whitespace; weaker revenue prediction</td>
+</tr>
+<tr>
+<td><strong>Rezo.ai</strong></td>
+<td>Site selection</td>
+<td>More consulting-led; less self-serve</td>
+</tr>
+<tr>
+<td><strong>SafeGraph/Placer.ai</strong></td>
+<td>Global footfall data</td>
+<td>No India-specific revenue models</td>
+</tr>
+<tr>
+<td><strong>Esri/ArcGIS</strong></td>
+<td>GIS platform</td>
+<td>Build-your-own; no retail ML models</td>
+</tr>
+<tr>
+<td><strong>JLL/CBRE/Anarock</strong></td>
+<td>Advisory</td>
+<td>Slow, expensive, no SaaS platform</td>
+</tr>
+</tbody>
+</table>
+<p><strong>GeoIQ Differentiation:</strong> India-first data stack + revenue prediction calibrated on client ground truth + franchise zone design + end-to-end workflow.</p>
+<hr />
+<h2 id="9-pricing-inferred-from-market-signals">9. Pricing (Inferred from Market Signals)</h2>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Access</th>
+<th>Estimated Annual Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Starter</strong></td>
+<td>RetailIQ self-serve, limited cities</td>
+<td>₹10–25L</td>
+</tr>
+<tr>
+<td><strong>Growth</strong></td>
+<td>Full platform, API, MarketConnect</td>
+<td>₹50L–1.5Cr</td>
+</tr>
+<tr>
+<td><strong>Enterprise</strong></td>
+<td>Custom models, dedicated CS, on-prem</td>
+<td>₹2–5Cr+</td>
+</tr>
+</tbody>
+</table>
+<p><em>Basis: Lenskart pre-Series A investor; 60K+ sites scored; 2,000+ client stores opened</em></p>
+<hr />
+<h2 id="10-strengths">10. Strengths</h2>
+<ol>
+<li><strong>India-specific data stack</strong> — 650+ Indian govt/private sources normalized to 100m grid</li>
+<li><strong>Revenue prediction calibrated on ground truth</strong> — Client store performance trains the model</li>
+<li><strong>End-to-end workflow</strong> — Search → Score → Compare → Pipeline in one platform</li>
+<li><strong>Franchise zone design</strong> — Unique capability for franchisors (territory protection)</li>
+<li><strong>Speed</strong> — 6 weeks → 4 days evaluation cycle</li>
+<li><strong>Category leader validation</strong> — Lenskart, Bata, Starbucks, Cult.fit as reference clients</li>
+</ol>
+<hr />
+<h2 id="11-gaps-limitations">11. Gaps &amp; Limitations</h2>
+<table>
+<thead>
+<tr>
+<th>Limitation</th>
+<th>Impact on Decision-Making</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>No public API pricing</strong></td>
+<td>Hard to evaluate ROI before sales engagement</td>
+</tr>
+<tr>
+<td><strong>Black-box ML</strong></td>
+<td>Limited explainability for "why this score"</td>
+</tr>
+<tr>
+<td><strong>Rental data = benchmarks, not actuals</strong></td>
+<td>PhonePe Pulse + broker surveys, not registered lease deeds</td>
+</tr>
+<tr>
+<td><strong>Footfall = modeled, not counted</strong></td>
+<td>Derived from mobility proxies; no door-counter validation</td>
+</tr>
+<tr>
+<td><strong>Cannibalization model assumes static competitors</strong></td>
+<td>Doesn't predict competitor response</td>
+</tr>
+<tr>
+<td><strong>Tier 3/4 city coverage thinner</strong></td>
+<td>700+ cities claimed but attribute depth varies</td>
+</tr>
+<tr>
+<td><strong>No lease management / deal workflow</strong></td>
+<td>Stops at "approve site" — no CRM for negotiation</td>
+</tr>
+<tr>
+<td><strong>Single-vertical focus (retail/QSR)</strong></td>
+<td>Not built for residential/commercial/industrial RE analysis</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="12-build-vs-buy-decision-framework">12. Build vs. Buy Decision Framework</h2>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Recommendation</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chain expanding 20+ stores/year across India</strong></td>
+<td><strong>Buy RetailIQ</strong></td>
+<td>1-2 avoided bad sites pays for platform</td>
+</tr>
+<tr>
+<td><strong>Franchisor needing territory design</strong></td>
+<td><strong>Buy</strong></td>
+<td>Unique franchise zone capability</td>
+</tr>
+<tr>
+<td><strong>Single-city, &lt;5 stores/year</strong></td>
+<td><strong>DIY</strong></td>
+<td>Census + PhonePe + Google Places + broker data sufficient</td>
+</tr>
+<tr>
+<td><strong>Need raw mobility pings for custom model</strong></td>
+<td><strong>Partner Mobilewalla/Near</strong></td>
+<td>GeoIQ doesn't sell raw data</td>
+</tr>
+<tr>
+<td><strong>RE developer evaluating retail anchor</strong></td>
+<td><strong>Buy</strong></td>
+<td>Catchment income + competitor mapping = anchor feasibility</td>
+</tr>
+<tr>
+<td><strong>VC/PE due diligence on retail portfolio</strong></td>
+<td><strong>Buy</strong></td>
+<td>Independent site scoring for portfolio validation</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="13-relevance-to-your-market-intelligence-work">13. Relevance to Your Market Intelligence Work</h2>
+<table>
+<thead>
+<tr>
+<th>What GeoIQ Provides</th>
+<th>What Your Framework Still Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✅ Retail demand score per site</td>
+<td>❌ Property price trends, cap rates</td>
+</tr>
+<tr>
+<td>✅ Catchment income profile</td>
+<td>❌ Legal due diligence, title search</td>
+</tr>
+<tr>
+<td>✅ Competitor density map</td>
+<td>❌ Construction quality, building specs</td>
+</tr>
+<tr>
+<td>✅ Footfall trends (modeled)</td>
+<td>❌ Actual rental transactions, lease terms</td>
+</tr>
+<tr>
+<td>✅ Revenue forecast (retail only)</td>
+<td>❌ Residential/commercial/industrial yield models</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Use Case:</strong> Evaluating <strong>retail anchor feasibility</strong> for mixed-use projects. Your market intelligence framework handles everything else (residential, land banking, infrastructure-driven appreciation).</p>
+<hr />
+<h2 id="14-source-register">14. Source Register</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Claim</th>
+<th>Source</th>
+<th>Tier</th>
+<th>Verification</th>
+<th>Confidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3,000+ attributes, 650+ sources, 700+ cities</td>
+<td>geoiq.ai/products/data-catalog</td>
+<td>3</td>
+<td>Cross-checked</td>
+<td>High</td>
+</tr>
+<tr>
+<td>2</td>
+<td>60K+ sites scored, 70% faster, 22% above benchmark</td>
+<td>geoiq.ai/solutions/retail</td>
+<td>3</td>
+<td>Self-reported</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Lenskart: 600+ sites, 18 cities, 50% fewer poor performers</td>
+<td>geoiq.ai/blog/geoiq-for-lenskart...</td>
+<td>2</td>
+<td>Case study</td>
+<td>Medium-High</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Model: regression on 2,000+ attributes, custom catchments</td>
+<td>Same as #3</td>
+<td>2</td>
+<td>Technical description</td>
+<td>High</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Revenue validation charts (Jan/Feb openings)</td>
+<td>Same as #3</td>
+<td>2</td>
+<td>Vendor charts</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Client logos: 25+ brands listed</td>
+<td>geoiq.ai/solutions/retail</td>
+<td>3</td>
+<td>Visual verification</td>
+<td>High</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Product stack: RetailIQ, MarketConnect, Visualization, Data Catalog</td>
+<td>geoiq.ai/products/retailiq</td>
+<td>3</td>
+<td>Product pages</td>
+<td>High</td>
+</tr>
+<tr>
+<td>8</td>
+<td>6 core capabilities listed</td>
+<td>geoiq.ai/solutions/retail</td>
+<td>3</td>
+<td>Solutions page</td>
+<td>High</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Pricing inferred from investor context &amp; market</td>
+<td>Secondary</td>
+<td>4</td>
+<td>Estimation</td>
+<td>Low</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="15-conclusion">15. Conclusion</h2>
+<p>GeoIQ RetailIQ is a <strong>specialized vertical SaaS</strong> that solves a real pain point: <strong>retail expansion in India is data-poor and decision-slow</strong>. By packaging 650+ Indian data sources into retail-specific ML models with ground-truth calibration, they compress 6-week evaluations into 4 days and claim measurable revenue improvement.</p>
+<p><strong>For your purposes:</strong> GeoIQ is a <strong>complementary tool</strong> — use it when you need retail demand validation for a specific site or catchment. Your market intelligence framework remains the primary engine for cross-asset-class investment analysis (residential, land, commercial, industrial).</p>
+<p><strong>Recommendation:</strong> If evaluating a mixed-use project with retail component, run a RetailIQ report for the retail anchor sites. Feed the catchment income + footfall + competition scores into your investment scoring model as "Retail Demand" factor evidence.</p>
+<hr />
+<p><em>Report generated using Market Intelligence Skill v1.0.0</em><br />
+<em>Skill directory: /home/user/.hermes/skills/research/market-intelligence</em></p>
+</body>
+</html>
